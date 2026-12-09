@@ -1,223 +1,222 @@
-select COLUMN_NAME,DATA_TYPE,IS_NULLABLE
-from information_schema.COLUMNS
-where Table_name='sales_data';
+-- column ko name ra data type herne (original table ko)
+select column_name, data_type, is_nullable
+from information_schema.columns
+where table_name = 'sales_data';
 
 
--- 1. 1NF(First Normal form) --------
+-- ===================== 1nf (first normal form) =====================
 
-CREATE TABLE sales_data_1NF (
-row_id INT PRIMARY KEY,
-order_id INT,
-order_date DATE,
-customer_id INT,
-customer_name VARCHAR(100),
-customer_email VARCHAR(100),
-customer_phone VARCHAR(20),
-customer_city VARCHAR(50),
-customer_state VARCHAR(50),
-customer_country VARCHAR(50),
-product_id INT,
-product_name VARCHAR(100),
-product_category VARCHAR(50),
-unit_price DECIMAL(10,2),
-supplier_id INT,
-supplier_name VARCHAR(100),
-supplier_country VARCHAR(50),
-employee_id INT,
-employee_name VARCHAR(100),
-employee_dept VARCHAR(50),
-quantity INT,
-discount_pct DECIMAL(5,2),
-total_amount DECIMAL(10,2),
-payment_method VARCHAR(30),
-order_status VARCHAR(20),
-shipping_date DATE NULL
+-- 1nf ko table banaune
+create table sales_data_1nf (
+    row_id int primary key,
+    order_id int,
+    order_date date,
+    customer_id int,
+    customer_name varchar(100),
+    customer_email varchar(100),
+    customer_phone varchar(20),
+    customer_city varchar(50),
+    customer_state varchar(50),
+    customer_country varchar(100),   -- 50 le pugena, tei vayera 100 gareko
+    product_id int,
+    product_name varchar(100),
+    product_category varchar(50),
+    unit_price decimal(10,2),
+    supplier_id int,
+    supplier_name varchar(100),
+    supplier_country varchar(50),
+    employee_id int,
+    employee_name varchar(100),
+    employee_dept varchar(50),
+    quantity int,
+    discount_pct decimal(5,2),
+    total_amount decimal(10,2),
+    payment_method varchar(30),
+    order_status varchar(20),
+    shipping_date date null
 );
 
--- check table exist or not
+-- table bany ki nai check garne
+select * from sales_data_1nf;
 
-Select * from sales_data_1NF;
--- insert value
-insert into sales_data_1NF
+-- original table bata data halne
+insert into sales_data_1nf
 select * from sales_data;
 
--- table already in 1NF
+-- table pehle nai 1nf ma cha (har column ma ek matra value, row_id primary key)
+-- supplier_name ma comma cha tara tyo company ko naam ho, list haina
 
--- 2NF(second Normal form)---
 
-CREATE TABLE orders_2nf (
-    order_id INT PRIMARY KEY,
-    order_date DATE,
-    customer_id INT,
-    customer_name VARCHAR(100),
-    customer_email VARCHAR(100),
-    customer_phone VARCHAR(50),
-    customer_city VARCHAR(50),
-    customer_state VARCHAR(50),
-    customer_country VARCHAR(50),
-    employee_id INT,
-    employee_name VARCHAR(100),
-    employee_dept VARCHAR(50),
-    payment_method VARCHAR(30),
-    order_status VARCHAR(20)
+-- ===================== 2nf (second normal form) =====================
+
+-- orders ko table (order ko details)
+create table orders_2nf (
+    order_id int primary key,
+    order_date date,
+    customer_id int,
+    customer_name varchar(100),
+    customer_email varchar(100),
+    customer_phone varchar(50),
+    customer_city varchar(50),
+    customer_state varchar(50),
+    customer_country varchar(100),
+    employee_id int,
+    employee_name varchar(100),
+    employee_dept varchar(50),
+    payment_method varchar(30),
+    order_status varchar(20)
 );
 
-CREATE TABLE products_2nf (
-    product_id INT PRIMARY KEY,
-    product_name VARCHAR(100),
-    product_category VARCHAR(50),
-    unit_price DECIMAL(10,2),
-    supplier_id INT,
-    supplier_name VARCHAR(100),
-    supplier_country VARCHAR(50)
+-- products ko table (product ra supplier ko details)
+create table products_2nf (
+    product_id int primary key,
+    product_name varchar(100),
+    product_category varchar(50),
+    unit_price decimal(10,2),
+    supplier_id int,
+    supplier_name varchar(100),
+    supplier_country varchar(50)
 );
 
-CREATE TABLE order_items_2nf (
-    row_id INT PRIMARY KEY,
-    order_id INT,
-    product_id INT,
-    quantity INT,
-    discount_pct DECIMAL(5,2),
-    total_amount DECIMAL(10,2),
-    shipping_date DATE NULL,
-    FOREIGN KEY (order_id) REFERENCES orders_2nf(order_id),
-    FOREIGN KEY (product_id) REFERENCES products_2nf(product_id)
--- Insert Data to each 2nf table
-ALTER TABLE sales_data_1NF MODIFY customer_country VARCHAR(100);
-ALTER TABLE orders_2nf     MODIFY customer_country VARCHAR(100);
+-- order_items ko table (ek order ma kun kun product kati kati)
+create table order_items_2nf (
+    row_id int primary key,
+    order_id int,
+    product_id int,
+    quantity int,
+    discount_pct decimal(5,2),
+    total_amount decimal(10,2),
+    shipping_date date null,
+    foreign key (order_id) references orders_2nf(order_id),
+    foreign key (product_id) references products_2nf(product_id)
+);
 
-INSERT INTO orders_2nf
-SELECT DISTINCT order_id, order_date, customer_id, customer_name, customer_email,
+-- ab 2nf ka table ma data halne
+
+-- orders_2nf ma data
+insert into orders_2nf
+select distinct order_id, order_date, customer_id, customer_name, customer_email,
        customer_phone, customer_city, customer_state, customer_country,
        employee_id, employee_name, employee_dept,
        payment_method, order_status
-FROM sales_data_1NF;
+from sales_data_1nf;
 
-INSERT INTO products_2nf
-SELECT DISTINCT product_id, product_name, product_category, unit_price,
+-- products_2nf ma data
+insert into products_2nf
+select distinct product_id, product_name, product_category, unit_price,
        supplier_id, supplier_name, supplier_country
-FROM sales_data_1NF;
+from sales_data_1nf;
 
--- create table order_items_2NF
-
-
-);
--- insert into orders_2nf
-INSERT INTO order_items_2nf (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
-SELECT row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
-FROM sales_data_1NF;
-
--- 3NF(Third Normal form)----
-
-CREATE DATABASE sales_3nf;
-USE sales_3nf;
+-- order_items_2nf ma data (yo sabse last ma, kina ki foreign key chha)
+insert into order_items_2nf (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
+select row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
+from sales_data_1nf;
 
 
-CREATE TABLE customers (
-    customer_id INT PRIMARY KEY,
-    customer_name VARCHAR(100),
-    customer_email VARCHAR(100),
-    customer_phone VARCHAR(50),
-    customer_city VARCHAR(50),
-    customer_state VARCHAR(50),
-    customer_country VARCHAR(100)
+-- ===================== 3nf (third normal form) =====================
+
+-- naya database banaune
+create database sales_3nf;
+use sales_3nf;
+
+-- customers ko alag table
+create table customers (
+    customer_id int primary key,
+    customer_name varchar(100),
+    customer_email varchar(100),
+    customer_phone varchar(50),
+    customer_city varchar(50),
+    customer_state varchar(50),
+    customer_country varchar(100)
 );
 
-CREATE TABLE employees (
-    employee_id INT PRIMARY KEY,
-    employee_name VARCHAR(100),
-    employee_dept VARCHAR(50)
+-- employees ko alag table
+create table employees (
+    employee_id int primary key,
+    employee_name varchar(100),
+    employee_dept varchar(50)
 );
 
-CREATE TABLE suppliers (
-    supplier_id INT PRIMARY KEY,
-    supplier_name VARCHAR(100),
-    supplier_country VARCHAR(100)
+-- suppliers ko alag table
+create table suppliers (
+    supplier_id int primary key,
+    supplier_name varchar(100),
+    supplier_country varchar(100)
 );
 
-CREATE TABLE products (
-    product_id INT PRIMARY KEY,
-    product_name VARCHAR(100),
-    product_category VARCHAR(50),
-    unit_price DECIMAL(10,2),
-    supplier_id INT,
-    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id)
+-- products (supplier_id matra rakhne, baki suppliers table ma cha)
+create table products (
+    product_id int primary key,
+    product_name varchar(100),
+    product_category varchar(50),
+    unit_price decimal(10,2),
+    supplier_id int,
+    foreign key (supplier_id) references suppliers(supplier_id)
 );
 
-CREATE TABLE orders (
-    order_id INT PRIMARY KEY,
-    order_date DATE,
-    customer_id INT,
-    employee_id INT,
-    payment_method VARCHAR(30),
-    order_status VARCHAR(20),
-    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
-    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
+-- orders (customer ra employee ko id matra)
+create table orders (
+    order_id int primary key,
+    order_date date,
+    customer_id int,
+    employee_id int,
+    payment_method varchar(30),
+    order_status varchar(20),
+    foreign key (customer_id) references customers(customer_id),
+    foreign key (employee_id) references employees(employee_id)
 );
 
-CREATE TABLE order_items (
-    row_id INT PRIMARY KEY,
-    order_id INT,
-    product_id INT,
-    quantity INT,
-    discount_pct DECIMAL(5,2),
-    total_amount DECIMAL(10,2),
-    shipping_date DATE NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(order_id),
-    FOREIGN KEY (product_id) REFERENCES products(product_id)
+-- order_items
+create table order_items (
+    row_id int primary key,
+    order_id int,
+    product_id int,
+    quantity int,
+    discount_pct decimal(5,2),
+    total_amount decimal(10,2),
+    shipping_date date null,
+    foreign key (order_id) references orders(order_id),
+    foreign key (product_id) references products(product_id)
 );
--- insert data into 3nf tables
--- insert into suppliers
 
-INSERT INTO suppliers
-SELECT DISTINCT supplier_id, supplier_name, supplier_country
-FROM learning_sql.sales_data;
+-- ab 3nf ka table ma data halne
+-- pehle parent table (suppliers, employees, customers), pachi child table
 
--- insert into employees
+-- suppliers ma data
+insert into suppliers
+select distinct supplier_id, supplier_name, supplier_country
+from learning_sql.sales_data;
 
-INSERT INTO employees
-SELECT DISTINCT employee_id, employee_name, employee_dept
-FROM learning_sql.sales_data;
+-- employees ma data
+insert into employees
+select distinct employee_id, employee_name, employee_dept
+from learning_sql.sales_data;
 
--- insert into customers
-
-INSERT INTO customers
-SELECT DISTINCT customer_id, customer_name, customer_email, customer_phone,
+-- customers ma data
+insert into customers
+select distinct customer_id, customer_name, customer_email, customer_phone,
        customer_city, customer_state, customer_country
-FROM learning_sql.sales_data;
+from learning_sql.sales_data;
 
--- insert into products
+-- products ma data
+insert into products
+select distinct product_id, product_name, product_category, unit_price, supplier_id
+from learning_sql.sales_data;
 
-INSERT INTO products
-SELECT DISTINCT product_id, product_name, product_category, unit_price, supplier_id
-FROM learning_sql.sales_data;
+-- orders ma data
+insert into orders (order_id, order_date, customer_id, employee_id, payment_method, order_status)
+select distinct order_id, order_date, customer_id, employee_id, payment_method, order_status
+from learning_sql.sales_data;
 
--- insert orders
+-- order_items ma data
+insert into sales_3nf.order_items (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
+select row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
+from learning_sql.sales_data;
 
-INSERT INTO orders (order_id, order_date, customer_id, employee_id, payment_method, order_status)
-SELECT DISTINCT order_id, order_date, customer_id, employee_id, payment_method, order_status
-FROM learning_sql.sales_data;
-
-
--- insert into order_items
-INSERT INTO sales_3nf.order_items (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
-SELECT row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
-FROM learning_sql.sales_data;
-
---- check inserted data 
+-- data sahi gayo ki nai check garne
 select * from sales_3nf.products;
 select * from sales_3nf.order_items;
 select * from sales_3nf.orders;
 select * from sales_3nf.customers;
 select * from sales_3nf.employees;
 select * from sales_3nf.suppliers;
-
-
-
-
-
-
-
-
-
-
