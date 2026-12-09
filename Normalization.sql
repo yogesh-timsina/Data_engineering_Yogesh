@@ -37,10 +37,11 @@ shipping_date DATE NULL
 -- check table exist or not
 
 Select * from sales_data_1NF;
--- table already in 1NF
 -- insert value
 insert into sales_data_1NF
 select * from sales_data;
+
+-- table already in 1NF
 
 -- 2NF(second Normal form)---
 
