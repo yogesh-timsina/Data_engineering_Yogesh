@@ -6,7 +6,7 @@ where table_name = 'sales_data';
 
 -- ===================== 1nf (first normal form) =====================
 
--- 1nf ko table banaune
+-- 1nf  table 
 create table sales_data_1nf (
     row_id int primary key,
     order_id int,
@@ -17,7 +17,7 @@ create table sales_data_1nf (
     customer_phone varchar(20),
     customer_city varchar(50),
     customer_state varchar(50),
-    customer_country varchar(100),   -- 50 le pugena, tei vayera 100 gareko
+    customer_country varchar(100),   
     product_id int,
     product_name varchar(100),
     product_category varchar(50),
@@ -36,15 +36,12 @@ create table sales_data_1nf (
     shipping_date date null
 );
 
--- table bany ki nai check garne
+-- table creation check 
 select * from sales_data_1nf;
 
 -- original table bata data halne
 insert into sales_data_1nf
 select * from sales_data;
-
--- table pehle nai 1nf ma cha (har column ma ek matra value, row_id primary key)
--- supplier_name ma comma cha tara tyo company ko naam ho, list haina
 
 
 -- ===================== 2nf (second normal form) =====================
@@ -78,7 +75,7 @@ create table products_2nf (
     supplier_country varchar(50)
 );
 
--- order_items ko table (ek order ma kun kun product kati kati)
+-- order_items  table
 create table order_items_2nf (
     row_id int primary key,
     order_id int,
@@ -91,7 +88,7 @@ create table order_items_2nf (
     foreign key (product_id) references products_2nf(product_id)
 );
 
--- ab 2nf ka table ma data halne
+-- 2nf table insert
 
 -- orders_2nf ma data
 insert into orders_2nf
@@ -101,13 +98,13 @@ select distinct order_id, order_date, customer_id, customer_name, customer_email
        payment_method, order_status
 from sales_data_1nf;
 
--- products_2nf ma data
+-- products_2nf data
 insert into products_2nf
 select distinct product_id, product_name, product_category, unit_price,
        supplier_id, supplier_name, supplier_country
 from sales_data_1nf;
 
--- order_items_2nf ma data (yo sabse last ma, kina ki foreign key chha)
+-- order_items_2nf  data 
 insert into order_items_2nf (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
 select row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
 from sales_data_1nf;
@@ -115,11 +112,11 @@ from sales_data_1nf;
 
 -- ===================== 3nf (third normal form) =====================
 
--- naya database banaune
+-- 
 create database sales_3nf;
 use sales_3nf;
 
--- customers ko alag table
+-- customers table
 create table customers (
     customer_id int primary key,
     customer_name varchar(100),
@@ -130,21 +127,21 @@ create table customers (
     customer_country varchar(100)
 );
 
--- employees ko alag table
+-- employees table
 create table employees (
     employee_id int primary key,
     employee_name varchar(100),
     employee_dept varchar(50)
 );
 
--- suppliers ko alag table
+-- suppliers table
 create table suppliers (
     supplier_id int primary key,
     supplier_name varchar(100),
     supplier_country varchar(100)
 );
 
--- products (supplier_id matra rakhne, baki suppliers table ma cha)
+-- product table
 create table products (
     product_id int primary key,
     product_name varchar(100),
@@ -154,7 +151,7 @@ create table products (
     foreign key (supplier_id) references suppliers(supplier_id)
 );
 
--- orders (customer ra employee ko id matra)
+-- orders 
 create table orders (
     order_id int primary key,
     order_date date,
@@ -179,41 +176,40 @@ create table order_items (
     foreign key (product_id) references products(product_id)
 );
 
--- ab 3nf ka table ma data halne
--- pehle parent table (suppliers, employees, customers), pachi child table
+-- insert data
 
--- suppliers ma data
+-- suppliers  data
 insert into suppliers
 select distinct supplier_id, supplier_name, supplier_country
 from learning_sql.sales_data;
 
--- employees ma data
+-- employees data
 insert into employees
 select distinct employee_id, employee_name, employee_dept
 from learning_sql.sales_data;
 
--- customers ma data
+-- customers  data
 insert into customers
 select distinct customer_id, customer_name, customer_email, customer_phone,
        customer_city, customer_state, customer_country
 from learning_sql.sales_data;
 
--- products ma data
+-- products  data
 insert into products
 select distinct product_id, product_name, product_category, unit_price, supplier_id
 from learning_sql.sales_data;
 
--- orders ma data
+-- orders data
 insert into orders (order_id, order_date, customer_id, employee_id, payment_method, order_status)
 select distinct order_id, order_date, customer_id, employee_id, payment_method, order_status
 from learning_sql.sales_data;
 
--- order_items ma data
+-- order_items  data
 insert into sales_3nf.order_items (row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date)
 select row_id, order_id, product_id, quantity, discount_pct, total_amount, shipping_date
 from learning_sql.sales_data;
 
--- data sahi gayo ki nai check garne
+-- data  check 
 select * from sales_3nf.products;
 select * from sales_3nf.order_items;
 select * from sales_3nf.orders;
