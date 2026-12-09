@@ -64,7 +64,7 @@ create table orders_2nf (
     order_status varchar(20)
 );
 
--- products ko table (product ra supplier ko details)
+-- products  table 
 create table products_2nf (
     product_id int primary key,
     product_name varchar(100),
