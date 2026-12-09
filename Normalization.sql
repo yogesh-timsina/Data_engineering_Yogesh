@@ -89,7 +89,7 @@ foreign key (product_id) references products_2nf(product_id)
 
 -- 2nf table insert
 
--- orders_2nf ma data
+-- orders_2nf  data
 insert into orders_2nf
 select distinct order_id, order_date, customer_id, customer_name, customer_email,
 customer_phone, customer_city, customer_state, customer_country,
