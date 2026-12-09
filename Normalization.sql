@@ -4,7 +4,7 @@ from information_schema.columns
 where table_name = 'sales_data';
 
 
--- ===================== 1nf (first normal form) =====================
+
 
 -- 1nf  table 
 create table sales_data_1nf (
@@ -44,8 +44,7 @@ insert into sales_data_1nf
 select * from sales_data;
 
 
--- ===================== 2nf (second normal form) =====================
-
+-- 2nf 
 -- orders ko table (order ko details)
 create table orders_2nf (
 order_id int primary key,
@@ -109,7 +108,7 @@ select row_id, order_id, product_id, quantity, discount_pct, total_amount, shipp
 from sales_data_1nf;
 
 
--- ===================== 3nf (third normal form) =====================
+--  3nf
 
 -- 
 create database sales_3nf;
