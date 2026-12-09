@@ -8,32 +8,32 @@ where table_name = 'sales_data';
 
 -- 1nf  table 
 create table sales_data_1nf (
-    row_id int primary key,
-    order_id int,
-    order_date date,
-    customer_id int,
-    customer_name varchar(100),
-    customer_email varchar(100),
-    customer_phone varchar(20),
-    customer_city varchar(50),
-    customer_state varchar(50),
-    customer_country varchar(100),   
-    product_id int,
-    product_name varchar(100),
-    product_category varchar(50),
-    unit_price decimal(10,2),
-    supplier_id int,
-    supplier_name varchar(100),
-    supplier_country varchar(50),
-    employee_id int,
-    employee_name varchar(100),
-    employee_dept varchar(50),
-    quantity int,
-    discount_pct decimal(5,2),
-    total_amount decimal(10,2),
-    payment_method varchar(30),
-    order_status varchar(20),
-    shipping_date date null
+row_id int primary key,
+order_id int,
+order_date date,
+customer_id int,
+customer_name varchar(100),
+customer_email varchar(100),
+customer_phone varchar(20),
+customer_city varchar(50),
+customer_state varchar(50),
+customer_country varchar(100),   
+product_id int,
+product_name varchar(100),
+product_category varchar(50),
+unit_price decimal(10,2),
+supplier_id int,
+supplier_name varchar(100),
+supplier_country varchar(50),
+employee_id int,
+employee_name varchar(100),
+employee_dept varchar(50),
+quantity int,
+discount_pct decimal(5,2),
+total_amount decimal(10,2),
+payment_method varchar(30),
+order_status varchar(20),
+shipping_date date null
 );
 
 -- table creation check 
@@ -48,44 +48,44 @@ select * from sales_data;
 
 -- orders ko table (order ko details)
 create table orders_2nf (
-    order_id int primary key,
-    order_date date,
-    customer_id int,
-    customer_name varchar(100),
-    customer_email varchar(100),
-    customer_phone varchar(50),
-    customer_city varchar(50),
-    customer_state varchar(50),
-    customer_country varchar(100),
-    employee_id int,
-    employee_name varchar(100),
-    employee_dept varchar(50),
-    payment_method varchar(30),
-    order_status varchar(20)
+order_id int primary key,
+order_date date,
+customer_id int,
+customer_name varchar(100),
+customer_email varchar(100),
+customer_phone varchar(50),
+customer_city varchar(50),
+customer_state varchar(50),
+customer_country varchar(100),
+employee_id int,
+employee_name varchar(100),
+employee_dept varchar(50),
+payment_method varchar(30),
+order_status varchar(20)
 );
 
 -- products  table 
 create table products_2nf (
-    product_id int primary key,
-    product_name varchar(100),
-    product_category varchar(50),
-    unit_price decimal(10,2),
-    supplier_id int,
-    supplier_name varchar(100),
-    supplier_country varchar(50)
+product_id int primary key,
+product_name varchar(100),
+product_category varchar(50),
+unit_price decimal(10,2),
+supplier_id int,
+supplier_name varchar(100),
+supplier_country varchar(50)
 );
 
 -- order_items  table
 create table order_items_2nf (
-    row_id int primary key,
-    order_id int,
-    product_id int,
-    quantity int,
-    discount_pct decimal(5,2),
-    total_amount decimal(10,2),
-    shipping_date date null,
-    foreign key (order_id) references orders_2nf(order_id),
-    foreign key (product_id) references products_2nf(product_id)
+row_id int primary key,
+order_id int,
+product_id int,
+quantity int,
+discount_pct decimal(5,2),
+total_amount decimal(10,2),
+shipping_date date null,
+foreign key (order_id) references orders_2nf(order_id),
+foreign key (product_id) references products_2nf(product_id)
 );
 
 -- 2nf table insert
@@ -93,15 +93,14 @@ create table order_items_2nf (
 -- orders_2nf ma data
 insert into orders_2nf
 select distinct order_id, order_date, customer_id, customer_name, customer_email,
-       customer_phone, customer_city, customer_state, customer_country,
-       employee_id, employee_name, employee_dept,
-       payment_method, order_status
+customer_phone, customer_city, customer_state, customer_country,
+employee_id, employee_name, employee_dept,
+payment_method, order_status
 from sales_data_1nf;
 
 -- products_2nf data
 insert into products_2nf
-select distinct product_id, product_name, product_category, unit_price,
-       supplier_id, supplier_name, supplier_country
+select distinct product_id, product_name, product_category, unit_price,supplier_id, supplier_name, supplier_country
 from sales_data_1nf;
 
 -- order_items_2nf  data 
@@ -118,62 +117,62 @@ use sales_3nf;
 
 -- customers table
 create table customers (
-    customer_id int primary key,
-    customer_name varchar(100),
-    customer_email varchar(100),
-    customer_phone varchar(50),
-    customer_city varchar(50),
-    customer_state varchar(50),
-    customer_country varchar(100)
+customer_id int primary key,
+customer_name varchar(100),
+customer_email varchar(100),
+customer_phone varchar(50),
+customer_city varchar(50),
+customer_state varchar(50),
+customer_country varchar(100)
 );
 
 -- employees table
 create table employees (
-    employee_id int primary key,
-    employee_name varchar(100),
-    employee_dept varchar(50)
+employee_id int primary key,
+employee_name varchar(100),
+employee_dept varchar(50)
 );
 
 -- suppliers table
 create table suppliers (
-    supplier_id int primary key,
-    supplier_name varchar(100),
-    supplier_country varchar(100)
+supplier_id int primary key,
+supplier_name varchar(100),
+supplier_country varchar(100)
 );
 
 -- product table
 create table products (
-    product_id int primary key,
-    product_name varchar(100),
-    product_category varchar(50),
-    unit_price decimal(10,2),
-    supplier_id int,
-    foreign key (supplier_id) references suppliers(supplier_id)
+product_id int primary key,
+product_name varchar(100),
+product_category varchar(50),
+unit_price decimal(10,2),
+supplier_id int,
+foreign key (supplier_id) references suppliers(supplier_id)
 );
 
 -- orders 
 create table orders (
-    order_id int primary key,
-    order_date date,
-    customer_id int,
-    employee_id int,
-    payment_method varchar(30),
-    order_status varchar(20),
-    foreign key (customer_id) references customers(customer_id),
-    foreign key (employee_id) references employees(employee_id)
+order_id int primary key,
+order_date date,
+customer_id int,
+employee_id int,
+payment_method varchar(30),
+order_status varchar(20),
+foreign key (customer_id) references customers(customer_id),
+foreign key (employee_id) references employees(employee_id)
 );
 
 -- order_items
 create table order_items (
-    row_id int primary key,
-    order_id int,
-    product_id int,
-    quantity int,
-    discount_pct decimal(5,2),
-    total_amount decimal(10,2),
-    shipping_date date null,
-    foreign key (order_id) references orders(order_id),
-    foreign key (product_id) references products(product_id)
+row_id int primary key,
+order_id int,
+product_id int,
+quantity int,
+discount_pct decimal(5,2),
+total_amount decimal(10,2),
+shipping_date date null,
+foreign key (order_id) references orders(order_id),
+foreign key (product_id) references products(product_id)
 );
 
 -- insert data
