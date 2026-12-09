@@ -215,3 +215,12 @@ select * from sales_3nf.orders;
 select * from sales_3nf.customers;
 select * from sales_3nf.employees;
 select * from sales_3nf.suppliers;
+
+
+-- ===== Relationship between the tables =========
+/*
+1.One customer Can place many orders,and each order belongs to one customer.
+2.one employee can handle many orders, and each order is handled by one employee.
+3.one order cantains many line item refers to one product.
+4.one supplier can supply many products, and each product has one supplier.
+*/
