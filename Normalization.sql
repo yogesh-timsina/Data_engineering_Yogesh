@@ -38,6 +38,9 @@ shipping_date DATE NULL
 
 Select * from sales_data_1NF;
 -- table already in 1NF
+-- insert value
+insert into sales_data_1NF
+select * from sales_data;
 
 -- 2NF(second Normal form)---
 
