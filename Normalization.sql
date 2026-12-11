@@ -46,19 +46,6 @@ select * from sales_data;
 
 -- 2nf 
 -- 
--- order_items_2nf
-
-create table order_items_2nf (
-row_id int primary key,
-order_id int,
-product_id int,
-quantity int,
-discount_pct decimal(5,2),
-total_amount decimal(10,2),
-shipping_date date null,
-foreign key (order_id) references orders_2nf(order_id),
-foreign key (product_id) references products_2nf(product_id)
-);
 -- orders_2nf table 
 create table orders_2nf (
 order_id int primary key,
@@ -86,6 +73,20 @@ unit_price decimal(10,2),
 supplier_id int,
 supplier_name varchar(100),
 supplier_country varchar(50)
+);
+
+-- order_items_2nf
+
+create table order_items_2nf (
+row_id int primary key,
+order_id int,
+product_id int,
+quantity int,
+discount_pct decimal(5,2),
+total_amount decimal(10,2),
+shipping_date date null,
+foreign key (order_id) references orders_2nf(order_id),
+foreign key (product_id) references products_2nf(product_id)
 );
 
 
